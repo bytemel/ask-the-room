@@ -1,0 +1,18 @@
+{
+  "name": "ask-the-room",
+  "version": "1.0.0",
+  "description": "Live Q&A for panels and events: questions from phones, upvotes, moderation and a presenter screen. Neon Postgres on Vercel.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Timothy Mwangi",
+  "scripts": {
+    "dev": "vercel dev",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

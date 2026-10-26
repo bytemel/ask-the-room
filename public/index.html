@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask the Room: live Q&amp;A for panels and events</title>
+  <meta name="description" content="The audience asks from their phones and votes the best questions up. You moderate, and the big screen shows what to answer next. Free and open source.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://ask-the-room.vercel.app/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a4fa8'/%3E%3Cpath d='M16 8l6 7h-4v8h-4v-8h-4z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ask the Room: live Q&amp;A for panels and events">
+  <meta property="og:description" content="The audience asks from their phones and votes the best questions up. Free and open source.">
+  <meta property="og:url" content="https://ask-the-room.vercel.app/">
+  <meta property="og:image" content="https://ask-the-room.vercel.app/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://ask-the-room.vercel.app/og.png">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top" id="top">
+    <div class="wrap">
+      <p class="crumb"><a href="/">Ask the Room</a></p>
+      <h1 id="title">The best questions rise to the top</h1>
+      <p class="lead" id="lead">The audience asks from their phones and votes questions up. The moderator hides the off-topic ones, and the big screen shows what to answer next. No app, no sign-up.</p>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <p id="status" class="notice" role="status" hidden></p>
+
+    <section id="home" hidden>
+      <div class="pair">
+        <div class="card">
+          <h2>Try it</h2>
+          <p>The demo panel has questions already. Vote, ask your own, then open the screen view on another tab and watch it change.</p>
+          <div class="actions"><a class="btn btn-primary" href="/r/demo">Join the demo</a><a class="btn" href="/p/demo" target="_blank" rel="noopener">Screen view</a><a class="btn" href="/m/demo#key=demo">Moderate it</a></div>
+          <p class="hint">The demo moderator link is public and the demo resets every day.</p>
+        </div>
+        <form class="card field-stack" id="create">
+          <h2>Start a room</h2>
+          <div class="field"><label for="c-title">Session name</label><input id="c-title" name="title" type="text" maxlength="90" required placeholder="Fireside chat: building in Nairobi"></div>
+          <label class="check"><input type="checkbox" name="premod"> Approve questions before they show</label>
+          <button class="btn btn-primary" type="submit">Start the room</button>
+          <p class="hint">You get a moderator link (keep it private), a link for the audience and a screen view with a QR code.</p>
+        </form>
+      </div>
+    </section>
+
+    <section id="room" hidden>
+      <form id="ask" class="card field-stack">
+        <div class="field"><label for="q-body">Your question</label><textarea id="q-body" name="body" rows="3" maxlength="280" required></textarea><span class="hint count" id="q-count">280 left</span></div>
+        <div class="ask-row">
+          <div class="field"><label for="q-name">Name <span class="hint">(optional)</span></label><input id="q-name" name="name" type="text" maxlength="40" autocomplete="given-name"></div>
+          <button class="btn btn-primary" type="submit">Ask</button>
+        </div>
+        <p class="notice" id="closed" hidden>Questions are closed for this session.</p>
+      </form>
+      <div class="head-row"><h2 id="list-h">Questions</h2><label class="hint" for="sort">Sort <select id="sort"><option value="top">top voted</option><option value="new">newest</option></select></label></div>
+      <ul class="qs" id="qs" aria-labelledby="list-h"></ul>
+    </section>
+
+    <section id="mod" hidden>
+      <div class="card">
+        <div class="mod-bar">
+          <div class="actions" id="room-actions"></div>
+          <div class="actions"><a class="btn" id="screen-link" target="_blank" rel="noopener">Open the screen view</a></div>
+        </div>
+        <div class="share">
+          <div class="field"><label for="aud-link">Audience link</label><div class="copy-row"><input id="aud-link" type="text" readonly><button class="btn" type="button" data-copy="aud-link">Copy</button></div></div>
+          <div class="field"><label for="mod-link">Your moderator link (private)</label><div class="copy-row"><input id="mod-link" type="text" readonly><button class="btn" type="button" data-copy="mod-link">Copy</button></div></div>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Question lists" id="tabs"></div>
+      <ul class="qs" id="mod-qs"></ul>
+    </section>
+  </main>
+
+  <section id="screen" hidden aria-live="polite">
+    <div class="screen-main">
+      <p class="screen-title" id="s-title"></p>
+      <div id="s-now" class="screen-now"></div>
+      <ol id="s-next" class="screen-next"></ol>
+    </div>
+    <aside class="screen-side">
+      <div id="s-qr" class="qr"></div>
+      <p class="screen-join">Ask and vote at<br><strong id="s-url"></strong></p>
+      <p class="screen-count" id="s-count"></p>
+    </aside>
+  </section>
+
+  <footer class="wrap foot" id="foot">
+    <p>Open source: <a href="https://github.com/bytemel/ask-the-room">github.com/bytemel/ask-the-room</a>. Built by <a href="https://timmwangi.com">Timothy Mwangi</a>.</p>
+  </footer>
+</body>
+</html>
