@@ -1,6 +1,6 @@
 .crumb { margin: -0.6rem 0 0.5rem; font-weight: 600; }
 .crumb a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
-.foot a { display: inline-block; padding: 0.6rem 0; }
+.foot a { display: inline-block; padding: 0.7rem 0; min-height: 44px; }
 .field-stack { display: grid; gap: 0.9rem; align-content: start; min-width: 0; }
 .field-stack h2 { margin: 0; }
 .check { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; cursor: pointer; }
@@ -38,7 +38,7 @@ body.screen-mode .skip, body.screen-mode #top, body.screen-mode #main, body.scre
 #screen[hidden] { display: none; }
 .screen-title { font-size: clamp(1rem, 1.6vw, 1.5rem); color: #a3abb8; margin: 0 0 3vh; }
 .screen-now { font-size: clamp(1.8rem, 4.2vw, 4.2rem); line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 5vh; overflow-wrap: anywhere; }
-.screen-now .who { display: block; font-size: 0.4em; font-weight: 500; color: #a3abb8; margin-top: 1.5vh; }
+.screen-now .who { display: block; font-size: max(13px, 0.4em); font-weight: 500; color: #a3abb8; margin-top: 1.5vh; }
 .screen-next { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6vh; }
 .screen-next li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1.2rem; font-size: clamp(1rem, 1.8vw, 1.7rem); line-height: 1.25; overflow-wrap: anywhere; }
 .screen-next .n { font-variant-numeric: tabular-nums; color: #93b0f2; font-weight: 700; text-align: right; }
