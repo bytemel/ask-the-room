@@ -1,12 +1,41 @@
-.crumb { margin: -0.6rem 0 0.5rem; font-weight: 600; }
-.crumb a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
-.foot a { display: inline-block; padding: 0.7rem 0; min-height: 44px; }
+/* Ask the Room: its own hue and logo glyph, then the rules only this tool needs. Shared base in style.css. */
+:root { --h: 340; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 8l6 7h-4v8h-4v-8h-4z' fill='%23fff'/%3E%3C/svg%3E"); }
+
+/* Header bar with the clickable logo (shared by the tools) */
+.bar { position: sticky; top: 0; z-index: 20; background: color-mix(in oklab, var(--bg) 92%, transparent); border-bottom: 1px solid var(--line); }
+@supports (backdrop-filter: blur(8px)) { .bar { backdrop-filter: saturate(1.4) blur(10px); } }
+.bar-in { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.75rem; }
+.logo { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; font-size: 1.02rem; }
+.logo::before { content: ""; width: 1.55rem; height: 1.55rem; border-radius: 7px; flex: none; background: var(--accent) var(--glyph) center / 100% no-repeat; }
+.nav { display: flex; gap: 0.25rem; }
+.nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.8rem; border-radius: var(--radius-sm); color: var(--muted); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+.nav a:hover { color: var(--ink); background: var(--surface-2); }
+html { scroll-padding-top: 4.75rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip { min-height: 44px; padding: 0.4rem 0.9rem; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); font: inherit; font-weight: 500; font-size: 0.95rem; cursor: pointer; }
+.chip:hover { border-color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.intro { padding: 2rem 0 1.25rem; }
+@media print { .bar { display: none; } }
+
+/* Moderator switches: the state is visible (On or Off), not only the next action. */
+.switch { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0.35rem 0.85rem 0.35rem 0.55rem; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; font-size: 0.95rem; cursor: pointer; }
+.switch:hover { border-color: var(--muted); }
+.switch:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.switch-track { position: relative; width: 2.3rem; height: 1.35rem; border-radius: 999px; background: var(--line-strong); flex: none; transition: background-color 0.15s ease; }
+.switch-track::after { content: ""; position: absolute; top: 0.175rem; left: 0.175rem; width: 1rem; height: 1rem; border-radius: 50%; background: var(--surface); transition: transform 0.15s ease; }
+.switch[aria-pressed="true"] .switch-track { background: var(--accent); }
+.switch[aria-pressed="true"] .switch-track::after { transform: translateX(0.95rem); }
+.switch-state { color: var(--muted); font-weight: 500; }
+.switch[aria-pressed="true"] .switch-state { color: var(--accent); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .switch-track, .switch-track::after { transition: none; } }
 .field-stack { display: grid; gap: 0.9rem; align-content: start; min-width: 0; }
 .field-stack h2 { margin: 0; }
 .check { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; cursor: pointer; }
 .check input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); margin: 0; }
 textarea { font-family: inherit; }
-.count { justify-self: end; font-size: 0.82rem; }
+.count { justify-self: end; font-size: 0.8125rem; }
 .ask-row { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
 .qs { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: 0.6rem; }
 .q { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.75rem 0.9rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.85rem; align-items: start; }
@@ -34,20 +63,20 @@ textarea { font-family: inherit; }
 /* The screen view: a projector in a dark room, read from the back row. */
 body.screen-mode { background: #0f1115; color: #f2f4f7; }
 body.screen-mode .skip, body.screen-mode #top, body.screen-mode #main, body.screen-mode #foot { display: none; }
-#screen { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) clamp(220px, 24vw, 340px); gap: 3vw; padding: 4vh 4vw; box-sizing: border-box; }
+#screen { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) clamp(14rem, 24vw, 30rem); gap: 3vw; padding: 4vh 4vw; box-sizing: border-box; }
 #screen[hidden] { display: none; }
 .screen-title { font-size: clamp(1rem, 1.6vw, 1.5rem); color: #a3abb8; margin: 0 0 3vh; }
 .screen-now { font-size: clamp(1.8rem, 4.2vw, 4.2rem); line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 5vh; overflow-wrap: anywhere; }
 .screen-now .who { display: block; font-size: max(13px, 0.4em); font-weight: 500; color: #a3abb8; margin-top: 1.5vh; }
 .screen-next { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6vh; }
 .screen-next li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1.2rem; font-size: clamp(1rem, 1.8vw, 1.7rem); line-height: 1.25; overflow-wrap: anywhere; }
-.screen-next .n { font-variant-numeric: tabular-nums; color: #93b0f2; font-weight: 700; text-align: right; }
+.screen-next .n { font-variant-numeric: tabular-nums; color: oklch(0.8 0.11 var(--h)); font-weight: 700; text-align: right; }
 .screen-side { align-self: center; display: grid; gap: 2vh; justify-items: center; text-align: center; }
 .screen-side .qr { background: #fff; border-radius: 12px; padding: 10px; width: 100%; }
 .screen-side .qr svg { width: 100%; height: auto; display: block; }
 .screen-join { font-size: clamp(1rem, 1.5vw, 1.4rem); color: #c9cfd8; margin: 0; overflow-wrap: anywhere; }
 .screen-join strong { color: #fff; }
-.screen-count { color: #a3abb8; margin: 0; }
+.screen-count { color: #a3abb8; margin: 0; font-size: clamp(1rem, 1.3vw, 1.6rem); }
 @media (max-width: 719px) {
   #screen { grid-template-columns: minmax(0, 1fr); }
   .ask-row { grid-template-columns: minmax(0, 1fr); }

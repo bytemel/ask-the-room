@@ -7,9 +7,11 @@
   <meta name="description" content="The audience asks from their phones and votes the best questions up. You moderate, and the big screen shows what to answer next. Free and open source.">
   <meta name="color-scheme" content="light dark">
   <link rel="canonical" href="https://ask-the-room.vercel.app/">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a4fa8'/%3E%3Cpath d='M16 8l6 7h-4v8h-4v-8h-4z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%238e3075'/%3E%3Cpath d='M16 8l6 7h-4v8h-4v-8h-4z' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ask the Room">
   <meta property="og:title" content="Ask the Room: live Q&amp;A for panels and events">
   <meta property="og:description" content="The audience asks from their phones and votes the best questions up. Free and open source.">
   <meta property="og:url" content="https://ask-the-room.vercel.app/">
@@ -18,19 +20,23 @@
   <meta name="twitter:image" content="https://ask-the-room.vercel.app/og.png">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/site.js"></script>
   <script type="module" src="/app.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="top" id="top">
-    <div class="wrap">
-      <p class="crumb"><a href="/">Ask the Room</a></p>
-      <h1 id="title">The best questions rise to the top</h1>
-      <p class="lead" id="lead">The audience asks from their phones and votes questions up. The moderator hides the off-topic ones, and the big screen shows what to answer next. No app, no sign-up.</p>
+  <header class="bar" id="top">
+    <div class="wrap bar-in">
+      <a class="logo" href="/" data-home>Ask the Room</a>
+      <nav class="nav" aria-label="Main"><a href="https://github.com/bytemel/ask-the-room">GitHub</a></nav>
     </div>
   </header>
 
   <main id="main" class="wrap">
+    <section class="intro">
+      <h1 id="title">The best questions rise to the top</h1>
+      <p class="lead" id="lead">The audience asks from their phones and votes questions up. The moderator hides the off-topic ones, and the big screen shows what to answer next. No app, no sign-up.</p>
+    </section>
     <p id="status" class="notice" role="status" hidden></p>
 
     <section id="home" hidden>
@@ -60,7 +66,7 @@
         </div>
         <p class="notice" id="closed" hidden>Questions are closed for this session.</p>
       </form>
-      <div class="head-row"><h2 id="list-h">Questions</h2><label class="hint" for="sort">Sort <select id="sort"><option value="top">top voted</option><option value="new">newest</option></select></label></div>
+      <div class="head-row"><h2 id="list-h">Questions</h2><div class="actions"><div class="chips" role="group" aria-label="Sort"><button class="chip" type="button" data-sort="top" aria-pressed="true">Top voted</button><button class="chip" type="button" data-sort="new" aria-pressed="false">Newest</button></div><a class="btn" id="room-wa" target="_blank" rel="noopener">Share on WhatsApp</a></div></div>
       <ul class="qs" id="qs" aria-labelledby="list-h"></ul>
     </section>
 
@@ -68,10 +74,10 @@
       <div class="card">
         <div class="mod-bar">
           <div class="actions" id="room-actions"></div>
-          <div class="actions"><a class="btn" id="screen-link" target="_blank" rel="noopener">Open the screen view</a></div>
+          <div class="actions"><button class="btn" type="button" id="csv">Download CSV</button><a class="btn" id="screen-link" target="_blank" rel="noopener">Open the screen view</a></div>
         </div>
         <div class="share">
-          <div class="field"><label for="aud-link">Audience link</label><div class="copy-row"><input id="aud-link" type="text" readonly><button class="btn" type="button" data-copy="aud-link">Copy</button></div></div>
+          <div class="field"><label for="aud-link">Audience link</label><div class="copy-row"><input id="aud-link" type="text" readonly><button class="btn" type="button" data-copy="aud-link">Copy</button><a class="btn" id="aud-wa" target="_blank" rel="noopener">WhatsApp</a></div></div>
           <div class="field"><label for="mod-link">Your moderator link (private)</label><div class="copy-row"><input id="mod-link" type="text" readonly><button class="btn" type="button" data-copy="mod-link">Copy</button></div></div>
         </div>
       </div>
@@ -93,8 +99,33 @@
     </aside>
   </section>
 
-  <footer class="wrap foot" id="foot">
-    <p>Open source: <a href="https://github.com/bytemel/ask-the-room">github.com/bytemel/ask-the-room</a>. Built by <a href="https://timmwangi.com">Timothy Mwangi</a>.</p>
+  <footer class="foot no-print" id="foot">
+    <div class="wrap foot-grid">
+      <div>
+        <p class="foot-name">Ask the Room</p>
+        <p>Free and open source (MIT). <a href="https://github.com/bytemel/ask-the-room">Source on GitHub</a>.</p>
+        <p>Built by <a href="https://timmwangi.com">Timothy Mwangi</a> in Nairobi.</p>
+        <p>&copy; <span data-year></span> Timothy Mwangi</p>
+      </div>
+      <nav aria-label="More free tools">
+        <p class="foot-h">More free tools</p>
+        <ul class="foot-tools">
+          <li><a href="https://apply-desk-omega.vercel.app/">Apply Desk</a></li>
+          <li><a href="https://mentor-hours.vercel.app/">Mentor Hours</a></li>
+          <li><a href="https://campaign-links-theta.vercel.app/">Campaign Links</a></li>
+          <li><a href="https://event-feedback-ten.vercel.app/">Event Feedback</a></li>
+          <li><a href="https://bytemel.github.io/event-checkin/">Event Check-in</a></li>
+          <li><a href="https://bytemel.github.io/judging-desk/">Judging Desk</a></li>
+          <li><a href="https://bytemel.github.io/cohort-pulse/">Cohort Pulse</a></li>
+          <li><a href="https://mpesa-match.vercel.app/">M-Pesa Match</a></li>
+          <li><a href="https://paystack-mpesa-kit.vercel.app/">Paystack M-Pesa Kit</a></li>
+          <li><a href="https://bytemel.github.io/sms-kit-kenya/">SMS Kit Kenya</a></li>
+          <li><a href="https://site-launch-check.vercel.app/">Site Launch Check</a></li>
+          <li><a href="https://docent-drab.vercel.app/">Docent</a></li>
+          <li><a href="https://chromewebstore.google.com/detail/tafsiri-live-meeting-tran/jabmecmcfkdnnkkiehnfokifbbfbbkbd">Tafsiri</a></li>
+        </ul>
+      </nav>
+    </div>
   </footer>
 </body>
 </html>

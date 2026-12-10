@@ -1,6 +1,7 @@
 // Ask the Room front end. Four views from one page:
 // home (/), audience (/r/slug), moderator (/m/slug#key=...), screen (/p/slug).
 import qrcode from "./vendor/qrcode.mjs";
+import { questionsCsv, fileName } from "./csv.js";
 
 const $ = (id) => document.getElementById(id);
 const path = location.pathname.split("/").filter(Boolean);
@@ -27,6 +28,13 @@ let voted = new Set(store.get(votedKey, []));
 let questions = [];
 let room = null;
 let tab = "live";
+let sort = "top";
+// Questions this browser just sent, shown at once instead of after the next poll (dropped after 30 seconds).
+const sent = new Map();
+const wa = (text) => `https://wa.me/?text=${encodeURIComponent(text)}`;
+const roomUrl = () => `${location.origin}/r/${slug}`;
+// Until the room loads, the landing copy must not sit above someone's session.
+if (view !== "home") $("lead").textContent = "";
 
 function el(tag, props = {}, ...kids) {
   const node = Object.assign(document.createElement(tag), props);
@@ -75,7 +83,9 @@ function renderRoom() {
   $("closed").hidden = room.open;
   $("ask").querySelector("[type=submit]").disabled = !room.open;
   const mine = new Set(store.get(mineKey, []));
-  const list = $("sort").value === "new" ? [...questions].sort((a, b) => new Date(b.at) - new Date(a.at)) : questions;
+  for (const b of document.querySelectorAll("[data-sort]")) b.setAttribute("aria-pressed", String(b.dataset.sort === sort));
+  $("room-wa").href = wa(`Ask your questions for ${room.title} and vote on the ones you want answered: ${roomUrl()}`);
+  const list = sort === "new" ? [...questions].sort((a, b) => new Date(b.at) - new Date(a.at)) : questions;
   $("qs").replaceChildren(...(list.length ? list.map((q) => {
     const on = voted.has(q.id);
     const btn = el("button", { className: "vote", type: "button", disabled: q.status !== "live" || !room.open, ariaPressed: String(on), ariaLabel: `${on ? "Remove your vote" : "Vote up"}: ${q.votes} ${q.votes === 1 ? "vote" : "votes"}` });
@@ -112,10 +122,13 @@ function renderMod() {
   $("title").textContent = room.title;
   $("lead").textContent = room.demo ? "Moderating the demo. Anyone can do this here; in your own room only your link can." : "Moderator view. Pin the question being answered: it shows big on the screen view.";
   document.title = `Moderate: ${room.title}`;
-  const roomBtn = (label, action) => el("button", { className: "btn", type: "button", textContent: label, onclick: () => act(null, action) });
+  $("aud-wa").href = wa(`Ask your questions for ${room.title} and vote on the ones you want answered: ${roomUrl()}`);
+  // Switches that show their state: on means the room takes questions, or questions wait for approval.
+  const toggle = (label, on, offAction, onAction) => el("button", { className: "switch", type: "button", ariaPressed: String(on), onclick: () => act(null, on ? offAction : onAction) },
+    el("span", { className: "switch-track", ariaHidden: "true" }), el("span", { textContent: label }), el("span", { className: "switch-state", ariaHidden: "true", textContent: on ? "On" : "Off" }));
   $("room-actions").replaceChildren(
-    room.open ? roomBtn("Close questions", "close") : roomBtn("Reopen questions", "open"),
-    room.premod ? roomBtn("Stop approving first", "premod_off") : roomBtn("Approve before showing", "premod_on"));
+    toggle("Taking questions", room.open, "close", "open"),
+    toggle("Approve before showing", room.premod, "premod_off", "premod_on"));
   const counts = Object.fromEntries(TABS.map(([t]) => [t, questions.filter((q) => q.status === t).length]));
   $("tabs").replaceChildren(...TABS.filter(([t]) => t !== "pending" || room.premod || counts.pending).map(([t, label]) => el("button", { type: "button", role: "tab", ariaSelected: String(tab === t), textContent: `${label} (${counts[t]})`, onclick: () => { tab = t; renderMod(); } })));
   const list = questions.filter((q) => q.status === tab).sort((a, b) => (b.pinned - a.pinned) || b.votes - a.votes || new Date(a.at) - new Date(b.at));
@@ -162,6 +175,10 @@ async function load() {
     const data = await api(view === "mod" ? `/api/mod?slug=${encodeURIComponent(slug)}` : `/api/rooms?slug=${encodeURIComponent(slug)}`);
     room = data.room;
     questions = data.questions;
+    for (const [id, q] of sent) {
+      if (questions.some((x) => x.id === id) || Date.now() - q.sentAt > 30000) sent.delete(id);
+      else questions.push(q);
+    }
     if (view === "room") renderRoom();
     else if (view === "mod") renderMod();
     else renderScreen();
@@ -203,7 +220,7 @@ if (view === "home") {
   });
 } else if (view === "room") {
   $("room").hidden = false;
-  $("sort").addEventListener("change", renderRoom);
+  for (const b of document.querySelectorAll("[data-sort]")) b.addEventListener("click", () => { sort = b.dataset.sort; renderRoom(); });
   $("q-body").addEventListener("input", () => { $("q-count").textContent = `${280 - $("q-body").value.length} left`; });
   $("ask").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -215,7 +232,12 @@ if (view === "home") {
       store.set(mineKey, [...store.get(mineKey, []), r.id]);
       $("q-body").value = "";
       $("q-count").textContent = "280 left";
-      status(r.status === "pending" ? "Sent. It shows once the moderator approves it." : "Sent. It can take a few seconds to appear.");
+      if (r.status === "live") {
+        sent.set(r.id, { id: r.id, body: String(f.get("body")).trim(), name: String(f.get("name") || "").trim(), votes: 0, status: "live", pinned: false, at: new Date().toISOString(), sentAt: Date.now() });
+        questions.push(sent.get(r.id));
+        renderRoom();
+      }
+      status(r.status === "pending" ? "Sent. It shows once the moderator approves it." : "Sent. It is in the list below.", "notice-ok");
       setTimeout(load, 2500);
     } catch (err) {
       status(err.message, "notice-alert");
@@ -226,7 +248,12 @@ if (view === "home") {
   load().then(poll);
 } else if (view === "mod") {
   $("mod").hidden = false;
-  $("aud-link").value = `${location.origin}/r/${slug}`;
+  $("aud-link").value = roomUrl();
+  $("csv").addEventListener("click", () => {
+    if (!room) return;
+    const blob = new Blob([questionsCsv(questions)], { type: "text/csv" });
+    el("a", { href: URL.createObjectURL(blob), download: fileName(room.title) }).click();
+  });
   $("mod-link").value = location.href;
   $("screen-link").href = `/p/${slug}`;
   load().then(poll);
